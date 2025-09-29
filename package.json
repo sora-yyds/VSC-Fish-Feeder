@@ -1,0 +1,150 @@
+{
+  "name": "vsc-fish-feeder",
+  "displayName": "VSC-Fish-Feeder",
+  "publisher": "VSC-Fish-Feeder",
+  "icon": "resources/icons/stealth-book.png",
+  "description": "A programmer goes to work fishing gadgets",
+  "version": "0.0.1",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.103.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onCommand:stealthReader.start",
+    "onCommand:stealthReader.stop",
+    "onCommand:stealthReader.loadFile",
+    "onCommand:stealthReader.toggleFakeLog",
+    "onCommand:stealthReader.bossKey",
+    "onView:stealthReader.view"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "stealthReader.start",
+        "category": "Stealth Reader（摸鱼阅读）",
+        "title": "Start（启动）"
+      },
+      {
+        "command": "stealthReader.stop",
+        "category": "Stealth Reader（摸鱼阅读）",
+        "title": "Stop（停止）"
+      },
+      {
+        "command": "stealthReader.loadFile",
+        "category": "Stealth Reader（摸鱼阅读）",
+        "title": "Load Text File（加载文本文件）"
+      },
+      {
+        "command": "stealthReader.toggleFakeLog",
+        "category": "Stealth Reader（摸鱼阅读）",
+        "title": "Toggle Fake Log（切换伪日志）"
+      },
+      {
+        "command": "stealthReader.bossKey",
+        "category": "Stealth Reader（摸鱼阅读）",
+        "title": "Boss Key（老板键/紧急隐藏）"
+      }
+    ],
+    "configuration": {
+      "title": "Stealth Reader（摸鱼阅读）",
+      "properties": {
+        "stealthReader.content.filePath": {
+          "type": "string",
+          "default": "",
+          "description": "要读取的本地文本文件路径（.txt 或 .md）。扩展会在启动时自动加载。"
+        },
+        "stealthReader.display.charsPerKeypress": {
+          "type": "number",
+          "default": 1,
+          "minimum": 1,
+          "description": "每次按键显示的字符数。"
+        },
+        "stealthReader.bossKey.shortcut": {
+          "type": "string",
+          "default": "alt+\\",
+          "markdownDescription": "老板键快捷方式（提示：VS Code 不支持通过设置动态更改快捷键，请在 Keyboard Shortcuts 中为命令 `stealthReader.bossKey` 重新绑定。此设置仅用于展示/同步。"
+        },
+        "stealthReader.rendering.useFakeCodeComment": {
+          "type": "boolean",
+          "default": true,
+          "description": "是否将显示内容伪装为代码注释（按当前语言注释前缀渲染）。"
+        },
+        "stealthReader.rendering.breakLineForComments": {
+          "type": "boolean",
+          "default": false,
+          "description": "当光标不在行首时，是否先换行再插入注释化文本（视觉上更像单独注释行）。"
+        },
+        "stealthReader.content.allowAnyFile": {
+          "type": "boolean",
+          "default": true,
+          "description": "允许从任何文件类型加载为纯文本（不做语义解析，仅按原始文本读取）。"
+        }
+      }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "stealthReader",
+          "title": "Stealth Reader（摸鱼阅读）",
+          "icon": "resources/icons/stealth-book.svg"
+        }
+      ]
+    },
+    "views": {
+      "stealthReader": [
+        {
+          "id": "stealthReader.view",
+          "type": "webview",
+          "name": "控制面板｜Control Panel",
+          "icon": "resources/icons/stealth-book.svg"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "stealthReader.view",
+        "contents": "$(book) 欢迎使用 Stealth Reader（摸鱼阅读）。\n\n- 点击 ‘加载文件’ 选择文本源，或在命令面板执行 ‘Stealth Reader（摸鱼阅读）：Load Text File（加载文本文件）’\n- 然后点击 ‘启动’，在编辑器输入即可\n\n常用操作： [加载文件](command:stealthReader.loadFile) · [启动](command:stealthReader.start) · [老板键](command:stealthReader.bossKey)",
+        "when": "true"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "stealthReader.bossKey",
+        "key": "alt+\\",
+        "when": "editorTextFocus"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run package",
+    "compile": "npm run check-types && npm run lint && node esbuild.js",
+    "watch": "npm-run-all -p watch:*",
+    "watch:esbuild": "node esbuild.js --watch",
+    "watch:tsc": "tsc --noEmit --watch --project tsconfig.json",
+    "package": "npm run check-types && npm run lint && node esbuild.js --production",
+    "compile-tests": "tsc -p . --outDir out",
+    "watch-tests": "tsc -p . -w --outDir out",
+    "pretest": "npm run compile-tests && npm run compile && npm run lint",
+    "check-types": "tsc --noEmit",
+    "lint": "eslint src",
+    "test": "vscode-test"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "22.x",
+    "@types/vscode": "^1.103.0",
+    "@typescript-eslint/eslint-plugin": "^8.42.0",
+    "@typescript-eslint/parser": "^8.42.0",
+    "@vscode/test-cli": "^0.0.11",
+    "@vscode/test-electron": "^2.5.2",
+    "esbuild": "^0.25.9",
+    "eslint": "^9.34.0",
+    "npm-run-all": "^4.1.5",
+    "typescript": "^5.9.2",
+    "vsce": "^2.15.0"
+  }
+}
